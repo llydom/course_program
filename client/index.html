@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Календар подій</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/calendar.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  </head>
+  <body class="page">
+    <header class="header">
+      <div class="header__brand">
+        <img src="img/logo.png" alt="logo" class="brand__logo" />
+        <span class="brand__title">Календар подій</span>
+      </div>
+      <div class="header__actions">
+        <button class="btn btn--ghost" id="btn-logout">Вихід</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <aside class="sidebar">
+        <div class="sidebar__section">
+          <button class="btn btn--primary w-full" id="btn-add-global">
+            + Створити подію
+          </button>
+        </div>
+
+        <div class="sidebar__section">
+          <label class="filters__label">Пошук:</label>
+          <div class="search">
+            <input
+              class="search__input"
+              id="search-input"
+              placeholder="Введіть назву..."
+            />
+          </div>
+          <div class="search-results" id="search-results-list"></div>
+        </div>
+
+        <div class="sidebar__section">
+          <label class="filters__label">Перейти до дати:</label>
+          <div class="date-go-group">
+            <input class="form__input" type="date" id="filter-date-input" />
+            <button class="btn btn--secondary btn--icon-sm" id="btn-go-date">
+              &rarr;
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <section class="calendar">
+        <div class="calendar__head">
+          <button class="btn btn--icon" id="prev-month">&lt;</button>
+          <div class="calendar__month" id="month-label">Січень 2025</div>
+          <button class="btn btn--icon" id="next-month">&gt;</button>
+        </div>
+
+        <div class="calendar__weekdays">
+          <div class="weekday">Пн</div>
+          <div class="weekday">Вт</div>
+          <div class="weekday">Ср</div>
+          <div class="weekday">Чт</div>
+          <div class="weekday">Пт</div>
+          <div class="weekday">Сб</div>
+          <div class="weekday">Нд</div>
+        </div>
+
+        <div class="calendar__grid" id="calendar-grid"></div>
+      </section>
+    </main>
+
+    <div class="modal" id="event-modal" aria-hidden="true">
+      <div class="modal__dialog">
+        <div class="modal__header">
+          <h3 class="modal__title" id="modal-title">Нова подія</h3>
+          <button class="btn btn--icon js-modal-close">&times;</button>
+        </div>
+        <form class="form" id="event-form">
+          <div class="form__row">
+            <label class="form__label">Назва</label>
+            <input class="form__input" id="event-title" required />
+          </div>
+          <div class="form__row">
+            <label class="form__label">Дата</label>
+            <input class="form__input" id="event-date" type="date" required />
+          </div>
+          <div class="form__row">
+            <label class="form__label">Час</label>
+            <input class="form__input" id="event-time" type="time" />
+          </div>
+          <div class="form__row">
+            <label class="form__label">Місце</label>
+            <input class="form__input" id="event-place" />
+          </div>
+          <div class="form__row">
+            <label class="form__label">Опис</label>
+            <textarea
+              class="form__input form__textarea"
+              id="event-desc"
+              rows="3"
+            ></textarea>
+          </div>
+          <div class="form__actions">
+            <button
+              class="btn btn--primary w-full"
+              type="submit"
+              id="btn-save-event"
+            >
+              Зберегти
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal" id="day-view-modal" aria-hidden="true">
+      <div class="modal__dialog">
+        <div class="modal__header">
+          <h3 class="modal__title" id="day-view-title">Огляд дня</h3>
+          <button class="btn btn--icon js-modal-close">&times;</button>
+        </div>
+        <div class="day-view__actions">
+          <button class="btn btn--secondary btn--sm" id="btn-generate-report">
+            📄 Завантажити PDF
+          </button>
+          <button class="btn btn--primary btn--sm" id="btn-add-in-day">
+            + Додати
+          </button>
+        </div>
+        <div class="day-view__list" id="day-view-list">
+          <p class="text-muted">На цей день подій не заплановано.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="pdf-hidden-container">
+      <div id="report-content" class="report-layout">
+        <div class="report-header">
+          <div class="report-header-left">
+            <div class="report-brand">EVENT PLANNER</div>
+            <h1 class="report-title">План на день</h1>
+          </div>
+          <div class="report-header-right">
+            <div class="report-date-box">
+              <span class="report-date-label">Дата події:</span>
+              <span class="report-date-value" id="report-date-display"
+                >12.11.2025</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="report-body">
+          <div id="report-list" class="report-timeline"></div>
+
+          <div id="report-empty-msg" class="report-empty">
+            На цей день запланованих подій немає. Відпочивайте! ☕
+          </div>
+        </div>
+
+        <div class="report-footer">
+          <div class="footer-line"></div>
+          <div class="footer-content">
+            <span>Згенеровано автоматично</span>
+            <span>Event Planner App © 2025</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <template id="day-template">
+      <div class="day-cell">
+        <div class="day-cell__number"></div>
+        <div class="day-cell__events"></div>
+      </div>
+    </template>
+
+    <script src="js/utils.js"></script>
+    <script src="js/calendar.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>

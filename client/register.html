@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Реєстрація | Календар подій</title>
+    <link rel="stylesheet" href="css/auth.css" />
+  </head>
+  <body>
+    <div class="auth-container">
+      <div class="auth-card">
+        <h1 class="auth-title">Реєстрація</h1>
+        <form class="auth-form" id="registerForm">
+          <input
+            type="text"
+            class="auth-input"
+            placeholder="Ім’я користувача"
+            required
+          />
+          <input
+            type="email"
+            class="auth-input"
+            placeholder="Електронна пошта"
+            required
+          />
+          <input
+            type="password"
+            class="auth-input"
+            placeholder="Пароль"
+            required
+          />
+          <input
+            type="password"
+            class="auth-input"
+            placeholder="Підтвердження пароля"
+            required
+          />
+          <button type="submit" class="auth-button">Зареєструватись</button>
+        </form>
+        <p class="auth-text">
+          Вже маєте акаунт?
+          <a href="login.html" class="auth-link">Увійти</a>
+        </p>
+      </div>
+    </div>
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+  </body>
+</html>
