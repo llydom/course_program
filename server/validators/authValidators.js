@@ -1,7 +1,5 @@
-// validators/authValidators.js
 const { body, validationResult } = require('express-validator')
 
-// Middleware для обробки помилок валідації
 const handleValidationErrors = (req, res, next) => {
   const errors = validationResult(req)
   if (!errors.isEmpty()) {

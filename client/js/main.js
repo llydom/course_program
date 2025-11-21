@@ -1,4 +1,3 @@
-// ... EventsStore залишається без змін ...
 window.EventsStore = (function () {
   async function all () {
     return Utils.fetch('/events')
@@ -7,9 +6,8 @@ window.EventsStore = (function () {
     return Utils.fetch('/events', {
       method: 'POST',
       body: JSON.stringify(event)
-    }) // (скорочено для прикладу)
+    })
   }
-  // ... (решта методів store ті самі) ...
   async function update (id, payload) {
     return Utils.fetch(`/events/${id}`, {
       method: 'PUT',
@@ -30,7 +28,6 @@ window.EventsStore = (function () {
   let allEvents = []
   let currentSelectedDate = null
 
-  // DOM Кеш
   const DOM = {
     modalEvent: document.getElementById('event-modal'),
     modalDay: document.getElementById('day-view-modal'),
@@ -46,14 +43,12 @@ window.EventsStore = (function () {
     modalTitle: document.getElementById('modal-title'),
     dayViewTitle: document.getElementById('day-view-title'),
     dayViewList: document.getElementById('day-view-list'),
-    // Елементи для PDF
     reportDateDisplay: document.getElementById('report-date-display'),
-    reportTableBody: document.getElementById('report-table-body'),
+    reportList: document.getElementById('report-list'),
     reportContent: document.getElementById('report-content'),
     reportEmptyMsg: document.getElementById('report-empty-msg')
   }
 
-  // ... (closeModal, renderSearchResults, openEventForm залишаються без змін) ...
   const closeModal = () => {
     DOM.modalEvent.setAttribute('aria-hidden', 'true')
     DOM.modalDay.setAttribute('aria-hidden', 'true')
@@ -65,7 +60,6 @@ window.EventsStore = (function () {
     btn.addEventListener('click', closeModal)
   })
 
-  // --- ЛОГІКА ПОШУКУ (залишається без змін) ---
   function renderSearchResults (query) {
     DOM.searchResultsList.innerHTML = ''
     if (!query) return
@@ -97,7 +91,6 @@ window.EventsStore = (function () {
     renderSearchResults(e.target.value.trim().toLowerCase())
   })
 
-  // --- ВІДКРИТТЯ ФОРМИ (залишається без змін) ---
   function openEventForm (dateIso, eventData = null) {
     closeModal()
     DOM.modalEvent.setAttribute('aria-hidden', 'false')
@@ -105,6 +98,7 @@ window.EventsStore = (function () {
       ? 'Редагувати'
       : 'Нова подія'
     document.getElementById('event-date').value = dateIso || ''
+
     if (eventData) {
       DOM.form.setAttribute('data-editing-id', eventData.id)
       document.getElementById('event-title').value = eventData.title
@@ -116,7 +110,6 @@ window.EventsStore = (function () {
     }
   }
 
-  // --- ВІДКРИТТЯ ОГЛЯДУ ДНЯ (ОСНОВНА ФУНКЦІЯ) ---
   function openDayView (dateIso) {
     currentSelectedDate = dateIso
     DOM.modalDay.setAttribute('aria-hidden', 'false')
@@ -177,7 +170,6 @@ window.EventsStore = (function () {
     })
   }
 
-  // --- ЛОГІКА ПЕРЕХОДУ ПО ДАТІ (ОНОВЛЕНО) ---
   function jumpToDate () {
     const val = DOM.dateFilterInput.value
     if (!val) return alert('Будь ласка, оберіть дату')
@@ -185,18 +177,13 @@ window.EventsStore = (function () {
     const newDate = new Date(val)
     const isoDate = Utils.toISODate(newDate)
 
-    // 1. Оновлюємо календар
     Calendar.setCurrentDate(newDate)
     Calendar.renderMonth(newDate, allEvents)
-
-    // 2. ВІДКРИВАЄМО МОДАЛКУ ДНЯ (Ваша вимога)
     openDayView(isoDate)
   }
 
   DOM.btnGoDate.addEventListener('click', jumpToDate)
 
-  // При зміні інпуту просто оновлюємо календар (опціонально), але не відкриваємо модалку, щоб не спамити
-  // Модалка відкривається тільки по кнопці стрілки
   DOM.dateFilterInput.addEventListener('change', e => {
     if (e.target.value) {
       const d = new Date(e.target.value)
@@ -219,17 +206,13 @@ window.EventsStore = (function () {
       weekday: 'long'
     })
 
-    const reportList = document.getElementById('report-list')
-    const emptyMsg = document.getElementById('report-empty-msg')
-    const dateDisplay = document.getElementById('report-date-display')
-
-    dateDisplay.textContent = prettyDate
-    reportList.innerHTML = ''
+    DOM.reportDateDisplay.textContent = prettyDate
+    DOM.reportList.innerHTML = ''
 
     if (dayEvents.length === 0) {
-      emptyMsg.style.display = 'block'
+      DOM.reportEmptyMsg.style.display = 'block'
     } else {
-      emptyMsg.style.display = 'none'
+      DOM.reportEmptyMsg.style.display = 'none'
 
       dayEvents.forEach(ev => {
         const card = document.createElement('div')
@@ -256,7 +239,7 @@ window.EventsStore = (function () {
                     ${descHtml}
                 </div>
             `
-        reportList.appendChild(card)
+        DOM.reportList.appendChild(card)
       })
     }
 
@@ -268,18 +251,19 @@ window.EventsStore = (function () {
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
     }
 
-    html2pdf().set(opt).from(document.getElementById('report-content')).save()
+    html2pdf().set(opt).from(DOM.reportContent).save()
   })
 
   DOM.form.addEventListener('submit', async e => {
     e.preventDefault()
     const editingId = DOM.form.getAttribute('data-editing-id')
+
     const payload = {
       title: document.getElementById('event-title').value,
       date: document.getElementById('event-date').value,
       time: document.getElementById('event-time').value,
       place: document.getElementById('event-place').value,
-      desc: document.getElementById('event-desc').value
+      description: document.getElementById('event-desc').value
     }
 
     try {
